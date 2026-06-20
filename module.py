@@ -50,6 +50,10 @@ class Registro_atencion:
         self.carnet_alumno = carnet_alumno
         self.__recursos: list[Recurso] = []
         self.bibliotecario = Bibliotecario(codigo_usuario, nombre_empleado)
+        self.estado = "CUENTA_NORMAL"
+        self.multa_total = 0
+        self.promedio_multas = 0
+    
         
     @property
     def recursos(self):
@@ -64,5 +68,19 @@ class Registro_atencion:
             self.__recursos.append(recurso)
     
     def calcular_multas(self):
+        sala_estudio_espera_10 = False
         for recur in self.__recursos:
+            if isinstance(recur, UsoSalaEstudio):
+                if recur.can_alumnos_espera > 10:
+                    sala_estudio_espera_10 = True
             recur.penalizacion()
+            self.multa_total += recur.multa
+        
+        self.promedio_multas = self.multa_total / len(self.__recursos)
+        
+        if self.promedio_multas > 15.00:
+            self.estado = "CUENTA_SUSPENDIDA"
+        elif "AUX" in self.bibliotecario.codigo_usuario and sala_estudio_espera_10:
+            self.estado = "CUENTA_SUSPENDIDA"
+        
+        
